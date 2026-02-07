@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
+
 import Navigation from './components/Navigation'
-import { HomePage, SearchPage, NotificationsPage, ProfilePage } from './pages/Pages'
+import { HomePage, NotificationsPage, ProfilePage, SearchPage } from './pages/Pages'
 
 // Example of how to use Navigation with custom items and icons:
 // const customItems = [
@@ -14,9 +15,11 @@ import { HomePage, SearchPage, NotificationsPage, ProfilePage } from './pages/Pa
 
 function App() {
   const [currentPage, setCurrentPage] = useState('home')
-  const [mainColor, setMainColor] = useState('blue')
-
-  const colors = ['blue', 'pink', 'purple', 'red', 'green', 'amber', 'indigo', 'rose'];
+  const [accentColor, setAccentColor] = useState('#3b82f6')
+  const [solidBigButton, setSolidBigButton] = useState(false)
+  const [useManualGradient, setUseManualGradient] = useState(false)
+  const [gradientStart, setGradientStart] = useState('#3b82f6')
+  const [gradientEnd, setGradientEnd] = useState('#2563eb')
 
   const renderPage = () => {
     switch(currentPage) {
@@ -45,34 +48,82 @@ function App() {
         <label className="block text-xs font-semibold text-gray-600 mb-3 uppercase tracking-wide">
           Navigation Color
         </label>
-        <div className="grid grid-cols-4 gap-2">
-          {colors.map((color) => (
-            <button
-              key={color}
-              onClick={() => setMainColor(color)}
-              className={`w-8 h-8 rounded-lg transition-all ${
-                mainColor === color
-                  ? 'ring-2 ring-offset-2 ring-gray-400 scale-110'
-                  : 'hover:scale-105'
-              }`}
-              style={{
-                backgroundColor: color === 'blue' ? '#3b82f6' : 
-                                color === 'pink' ? '#ec4899' :
-                                color === 'purple' ? '#a855f7' :
-                                color === 'red' ? '#ef4444' :
-                                color === 'green' ? '#22c55e' :
-                                color === 'amber' ? '#f59e0b' :
-                                color === 'indigo' ? '#6366f1' :
-                                color === 'rose' ? '#f43f5e' :
-                                '#3b82f6'
-              }}
-              title={color}
+        
+        {!useManualGradient && (
+          <div className="flex items-center gap-3 mb-3">
+            <input 
+              type="color" 
+              value={accentColor} 
+              onChange={(e) => setAccentColor(e.target.value)}
+              className="w-12 h-12 rounded-lg cursor-pointer border-2 border-gray-300 hover:border-gray-400 transition-all"
+              title="Select navigation color"
             />
-          ))}
-        </div>
+            <span className="text-xs font-mono text-gray-600">{accentColor}</span>
+          </div>
+        )}
+        
+        <label className="flex items-center gap-2 cursor-pointer mb-3">
+          <input 
+            type="checkbox" 
+            checked={useManualGradient}
+            onChange={(e) => setUseManualGradient(e.target.checked)}
+            className="w-4 h-4 rounded cursor-pointer"
+          />
+          <span className="text-xs text-gray-600">Custom gradient</span>
+        </label>
+        
+        {useManualGradient && (
+          <div className="space-y-3 mb-3">
+            <div className="flex items-center gap-2">
+              <input 
+                type="color" 
+                value={gradientStart} 
+                onChange={(e) => setGradientStart(e.target.value)}
+                className="w-10 h-10 rounded-lg cursor-pointer border-2 border-gray-300 hover:border-gray-400 transition-all"
+                title="Gradient start color"
+              />
+              <div className="flex-1">
+                <div className="text-[10px] text-gray-500 mb-0.5">Start</div>
+                <span className="text-xs font-mono text-gray-600">{gradientStart}</span>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <input 
+                type="color" 
+                value={gradientEnd} 
+                onChange={(e) => setGradientEnd(e.target.value)}
+                className="w-10 h-10 rounded-lg cursor-pointer border-2 border-gray-300 hover:border-gray-400 transition-all"
+                title="Gradient end color"
+              />
+              <div className="flex-1">
+                <div className="text-[10px] text-gray-500 mb-0.5">End</div>
+                <span className="text-xs font-mono text-gray-600">{gradientEnd}</span>
+              </div>
+            </div>
+          </div>
+        )}
+        
+        {!useManualGradient && (
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input 
+              type="checkbox" 
+              checked={solidBigButton}
+              onChange={(e) => setSolidBigButton(e.target.checked)}
+              className="w-4 h-4 rounded cursor-pointer"
+            />
+            <span className="text-xs text-gray-600">Solid center button</span>
+          </label>
+        )}
       </div>
       
-      <Navigation activeTab={currentPage} onNavigate={setCurrentPage} mainColor={mainColor} />
+      <Navigation 
+        activeTab={currentPage} 
+        onNavigate={setCurrentPage} 
+        accentColor={accentColor} 
+        solidBigButton={solidBigButton}
+        gradientStart={useManualGradient ? gradientStart : null}
+        gradientEnd={useManualGradient ? gradientEnd : null}
+      />
     </div>
   )
 }

@@ -40,26 +40,35 @@ const defaultItems = [
 export default function Navigation({ 
   activeTab, 
   onNavigate, 
-  mainColor = 'blue',
+  accentColor = '#3b82f6',
+  gradientStart = null,
+  gradientEnd = null,
+  solidBigButton = false,
   items = defaultItems,
   icons = defaultIcons
 }) {
   // Items can have a `big: true` property for the center featured button
   const mainItems = items;
 
-  // Map color names to Tailwind classes
-  const colorMap = {
-    blue: 'from-blue-500/80 to-blue-600/80',
-    pink: 'from-pink-500/80 to-pink-600/80',
-    purple: 'from-purple-500/80 to-purple-600/80',
-    red: 'from-red-500/80 to-red-600/80',
-    green: 'from-green-500/80 to-green-600/80',
-    amber: 'from-amber-500/80 to-amber-600/80',
-    indigo: 'from-indigo-500/80 to-indigo-600/80',
-    rose: 'from-rose-500/80 to-rose-600/80',
+  // Create gradient styles from hex color
+  const getGradientStyle = (color, solid = false) => {
+    // If manual gradient colors are provided, use them
+    if (gradientStart && gradientEnd) {
+      return {
+        background: `linear-gradient(to bottom, ${gradientStart}, ${gradientEnd})`,
+      };
+    }
+    
+    // Otherwise use automatic gradient with opacity
+    if (solid) {
+      return {
+        background: `linear-gradient(to bottom, ${color}, ${color}dd)`,
+      };
+    }
+    return {
+      background: `linear-gradient(to bottom, ${color}cc, ${color}99)`,
+    };
   };
-
-  const gradientClass = colorMap[mainColor] || colorMap.blue;
 
   const navRef = useRef(null);
   const buttonRefs = useRef({});
@@ -140,7 +149,10 @@ export default function Navigation({
                 depth={0.1}
                 radius={22}
               >
-                <div className={`w-full h-full ${isBigActive ? `bg-gradient-to-b ${gradientClass}` : 'bg-gradient-to-b from-black/50 to-black/30'}`} />
+                <div 
+                  className="w-full h-full" 
+                  style={isBigActive ? getGradientStyle(accentColor, solidBigButton) : { background: 'linear-gradient(to bottom, rgba(0,0,0,0.5), rgba(0,0,0,0.3))' }}
+                />
               </Vaso>
             </React.Suspense>
           </div>
@@ -168,15 +180,15 @@ export default function Navigation({
               >
                 {/* Big button background - always visible */}
                 {isBig && (
-                  <div className="absolute inset-0 rounded-full overflow-hidden">
-                    <React.Suspense fallback={<div className={`w-full h-full bg-gradient-to-b ${gradientClass}`} />}>
+                  <div className="absolute inset-0 rounded-full overflow-hidden pointer-events-none">
+                    <React.Suspense fallback={<div style={getGradientStyle(accentColor, solidBigButton)} className="w-full h-full" />}>
                       <Vaso
                         className="w-full h-full"
                         blur={0.5}
                         depth={0.1}
                         radius={999}
                       >
-                        <div className={`w-full h-full bg-gradient-to-b ${gradientClass}`} />
+                        <div style={getGradientStyle(accentColor, solidBigButton)} className="w-full h-full" />
                       </Vaso>
                     </React.Suspense>
                   </div>
